@@ -1,0 +1,133 @@
+# Vibe Interview Build Plan
+
+## Goal
+Build a live coding interview platform with:
+- Next.js
+- React
+- Monaco Editor
+- Yjs
+- A dedicated WebSocket realtime service
+- Docker-based execution sandboxes
+- Postgres for sessions and audit metadata
+
+## Product Direction
+- Start with a thin custom stack, not Etherpad and not a large IDE fork.
+- Build collaboration first.
+- Add controlled code execution second.
+- Preserve a server-side control point so interviewer-defined agent policies can be enforced later.
+
+## Agreed Architecture
+
+### Monorepo Layout
+- `apps/web`
+  - Next.js app
+  - Session creation and join flows
+  - Interview UI for interviewer and candidate
+- `services/realtime`
+  - TypeScript WebSocket service
+  - Yjs document sync
+  - Presence and room/session events
+- `services/sandbox`
+  - TypeScript service managing Docker-backed execution
+  - Per-session workspace lifecycle
+  - Server-only execution interface
+- `packages/shared`
+  - Shared TypeScript types
+  - Session, participant, execution, and audit contracts
+
+### Core Rules
+- Collaboration is the first milestone.
+- Execution must be server-mediated; clients never talk to Docker directly.
+- Postgres stores durable metadata, not large blobs.
+- Execution interfaces should be typed from the start so an agent policy gateway can be added without redesigning the system.
+
+## Delivery Phases
+
+### Phase 0: Repo Scaffold
+Status: completed
+
+Scope:
+- Initialize monorepo layout
+- Set up package manager and workspace config
+- Create base TypeScript configs
+- Create initial Next.js app
+- Create skeleton realtime and sandbox services
+- Create shared package for contracts
+
+Exit criteria:
+- Monorepo installs and boots
+- Web app runs
+- Realtime and sandbox services start with placeholder health endpoints
+
+### Phase 1: Shared Editing
+Status: in progress
+
+Scope:
+- Monaco-based editor in the web app
+- Yjs document model
+- WebSocket-backed realtime sync
+- Session creation and join flow
+- Interview room UI with basic participant presence
+
+Exit criteria:
+- Two users can join the same session and edit the same document reliably
+
+### Phase 2: Controlled Execution
+Status: pending
+
+Scope:
+- Per-session Docker workspace lifecycle
+- Typed execution endpoints such as run/test
+- Output streaming to the web UI
+- Audit events for execution requests and results
+
+Exit criteria:
+- Code executes inside a session-scoped container and returns output to the interview UI
+
+### Phase 3: Agent Boundary Preparation
+Status: pending
+
+Scope:
+- Normalize typed tool interfaces
+- Add policy-friendly execution abstractions
+- Expand audit trail around execution and file operations
+
+Exit criteria:
+- All execution and file-affecting actions flow through a server-owned interface suitable for future policy enforcement
+
+## Initial Data Model
+- `users`
+- `organizations`
+- `interviews`
+- `sessions`
+- `session_participants`
+- `session_events`
+- `execution_runs`
+
+## Current Progress
+- Git repository initialized
+- Architecture direction agreed
+- Initial stack agreed
+- First implementation order agreed
+- Planning file created
+- npm workspace monorepo scaffolded
+- Initial Next.js app created
+- Realtime and sandbox service skeletons created
+- Shared TypeScript contracts package created
+- Workspace dependencies installed
+- Workspace typecheck passed
+- Initial production build passed
+- Session creation API added
+- Session lookup API added
+- Interview session page added
+- Monaco editor integrated into the session UI
+- Yjs client wiring added in the web app
+- Dedicated realtime service upgraded to a Yjs-aware WebSocket server
+- Workspace typecheck passed after Phase 1 edits
+- Workspace build passed after Phase 1 edits
+
+## Next Step
+Begin Phase 1:
+- verify live end-to-end editing with the web app and realtime service running together
+- decide whether to persist sessions before moving to execution work
+- start Phase 2 sandbox interfaces once collaborative editing is stable
